@@ -1,0 +1,17 @@
+node_modules
+dist
+
+# Keep environment variables out of version control
+.env
+.env.*
+!.env.example
+
+# Prisma generated client (run `npm run prisma:generate` after install)
+/generated/prisma
+
+# Firebase / Google service account credentials (never commit)
+credentials/
+*-firebase-adminsdk-*.json
+serviceAccount*.json
+**/firebase-service-account*.json
+*.pem

@@ -1,0 +1,42 @@
+{
+  "name": "chat-backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx src/server.ts",
+    "start": "node dist/src/server.js",
+    "test": "tsx --test tests/chat.create.test.ts tests/chat.send-message.test.ts tests/chat.get-messages.test.ts tests/chat.mark-read.test.ts tests/chat.last-seen.test.ts tests/user.list-chats.test.ts",
+    "prisma:generate": "prisma generate",
+    "postinstall": "prisma generate"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@prisma/client": "^6.19.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "firebase-admin": "^14.6.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "prisma": "^6.19.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2"
+  },
+  "allowScripts": {
+    "@firebase/util@1.15.4": true,
+    "esbuild@0.28.2": true,
+    "protobufjs@7.6.6": true,
+    "@prisma/client@6.19.0": true,
+    "prisma@6.19.0": true,
+    "@prisma/engines@6.19.0": true
+  }
+}

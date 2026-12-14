@@ -1,0 +1,69 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+/// Application user stored in MySQL.
+/// Messages and read receipts live in Firebase Firestore, not here.
+model User {
+  id        String   @id @default(uuid()) @db.Char(36)
+  name      String   @db.VarChar(255)
+  email     String   @unique @db.VarChar(255)
+  createdAt DateTime @default(now()) @db.DateTime(0)
+  updatedAt DateTime @updatedAt @db.DateTime(0)
+
+  // 1:1 chats where this user is the normalized "A" side (lexicographically smaller id)
+  chatsAsUserA Chat[] @relation("ChatUserA")
+  // 1:1 chats where this user is the normalized "B" side (lexicographically larger id)
+  chatsAsUserB Chat[] @relation("ChatUserB")
+
+  memberships ChatMember[]
+
+  @@map("users")
+}
+
+/// Direct (1:1) chat between two users.
+/// Enforce a single chat per pair by always storing the lexicographically
+/// smaller user id in userAId and the larger in userBId, then applying
+/// @@unique([userAId, userBId]).
+model Chat {
+  id        String   @id @default(uuid()) @db.Char(36)
+  userAId   String   @db.Char(36)
+  userBId   String   @db.Char(36)
+  createdAt DateTime @default(now()) @db.DateTime(0)
+  updatedAt DateTime @updatedAt @db.DateTime(0)
+
+  userA User @relation("ChatUserA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB User @relation("ChatUserB", fields: [userBId], references: [id], onDelete: Cascade)
+
+  members ChatMember[]
+
+  @@unique([userAId, userBId])
+  @@index([userAId])
+  @@index([userBId])
+  @@map("chats")
+}
+
+/// Membership of a user in a chat (both participants of a 1:1 chat).
+model ChatMember {
+  id       String   @id @default(uuid()) @db.Char(36)
+  chatId   String   @db.Char(36)
+  userId   String   @db.Char(36)
+  joinedAt DateTime @default(now()) @db.DateTime(0)
+
+  chat Chat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([chatId, userId])
+  @@index([chatId])
+  @@index([userId])
+  @@map("chat_members")
+}
